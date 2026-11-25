@@ -41,6 +41,10 @@ jobs:
           fi
           if [ ! -s android/gradle/wrapper/gradle-wrapper.jar ]; then
             echo "Gradle wrapper jar missing - regenerating it"
+            # settings.gradle.kts reads android/local.properties for flutter.sdk,
+            # so create it BEFORE any Gradle command runs, or Gradle fails immediately.
+            echo "flutter.sdk=${FLUTTER_ROOT}" > android/local.properties
+            echo "sdk.dir=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}" >> android/local.properties
             curl -L -o /tmp/gradle-9.5.0-bin.zip https://services.gradle.org/distributions/gradle-9.5.0-bin.zip
             unzip -q /tmp/gradle-9.5.0-bin.zip -d /tmp
             (cd android && /tmp/gradle-9.5.0/bin/gradle wrapper --gradle-version 9.5.0)
