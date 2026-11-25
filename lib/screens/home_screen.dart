@@ -50,8 +50,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final credits = (_user?['credits'] as Map<String, dynamic>?) ?? {};
-    final plansLeft = (credits['free_plans_left'] ?? 0) + (credits['bonus_credits'] ?? 0);
+    // Limits khatam: plans aur tests ab unlimited hain, is liye credits
+    // ki ginti dikhane ki bajaye "Unlimited / لامحدود" dikhate hain.
     return Scaffold(
       appBar: AppBar(
         title: Text(_user == null ? 'Teacher Planner' : 'Assalam o Alaikum, ${_user!['name']}'),
@@ -80,11 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      const Text('Lesson Plan credits'), Text('$plansLeft', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      const Text('Lesson Plans'), const Text('Unlimited / لامحدود', style: TextStyle(fontWeight: FontWeight.bold)),
                     ]),
                     const SizedBox(height: 6),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      const Text('Test credits'), Text('${credits['free_tests_left'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      const Text('Tests'), const Text('Unlimited / لامحدود', style: TextStyle(fontWeight: FontWeight.bold)),
                     ]),
                   ],
                 ),
