@@ -46,7 +46,7 @@ class Api {
     loggedIn.value = t != null;
   }
 
-  Future<Map<String, dynamic>> _call(String method, String path, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> _call(String method, String path, {Map<String, dynamic>? body, int timeoutSeconds = 40}) async {
     final req = http.Request(method, Uri.parse('$kApiBase$path'));
     req.headers['Content-Type'] = 'application/json; charset=utf-8';
     if (_token != null) req.headers['Authorization'] = 'Bearer $_token';
@@ -54,7 +54,7 @@ class Api {
 
     http.Response res;
     try {
-      final streamed = await req.send().timeout(const Duration(seconds: 40));
+      final streamed = await req.send().timeout(Duration(seconds: timeoutSeconds));
       res = await http.Response.fromStream(streamed);
     } catch (_) {
       throw ApiException('Internet ya server ka masla. Dobara koshish karein.');
@@ -124,9 +124,13 @@ class Api {
   Future<void> removeDevice(int id) async => _call('DELETE', '/devices/$id');
 
   // ---- Lesson plans ----
-  Future<int> generatePlan({required String school, required int grade, required String subject, required String chapter, required String language}) async {
-    final d = await _call('POST', '/lesson-plans/generate', body: {
+  // prompt optional hai; khali ho to bheja hi nahi jata. Generate call ka
+  // timeout 120s hai (server 202 job_id bhejta hai, phir bhi slow network par
+  // 40s kam par sakta tha — yehi user ko "server error" dikha raha tha).
+  Future<int> generatePlan({required String school, required int grade, required String subject, required String chapter, required String language, String prompt = ''}) async {
+    final d = await _call('POST', '/lesson-plans/generate', timeoutSeconds: 120, body: {
       'school': school, 'grade': grade, 'subject': subject, 'chapter': chapter, 'language': language,
+      if (prompt.trim().isNotEmpty) 'prompt': prompt.trim(),
     });
     return (d['job_id'] as num).toInt();
   }
@@ -134,20 +138,21 @@ class Api {
   /// Book ki tasveeron se plan (multipart upload). Server tasveer process hone ke baad delete kar deta hai.
   Future<int> generatePlanFromPhoto({
     required String school, required int grade, required String subject, required String chapter, required String language,
-    required bool includeExamples, required List<String> imagePaths,
+    required bool includeExamples, required List<String> imagePaths, String prompt = '',
   }) async {
     final req = http.MultipartRequest('POST', Uri.parse('$kApiBase/lesson-plans/generate-from-photo'));
     if (_token != null) req.headers['Authorization'] = 'Bearer $_token';
     req.fields.addAll({
       'school': school, 'grade': '$grade', 'subject': subject, 'chapter': chapter, 'language': language,
       'include_examples': includeExamples ? '1' : '0', 'declaration': '1',
+      if (prompt.trim().isNotEmpty) 'prompt': prompt.trim(),
     });
     for (final p in imagePaths) {
       req.files.add(await http.MultipartFile.fromPath('images[]', p));
     }
     http.Response res;
     try {
-      final streamed = await req.send().timeout(const Duration(seconds: 90));
+      final streamed = await req.send().timeout(const Duration(seconds: 120));
       res = await http.Response.fromStream(streamed);
     } catch (_) {
       throw ApiException('Internet ya server ka masla. Tasveerain dobara bhejein.');
