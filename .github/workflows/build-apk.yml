@@ -1,0 +1,68 @@
+# Builds a DEBUG APK for SabaqPlan (test build only).
+# No signing, no keystore, no release build, no Play Store upload.
+# Trigger manually (Actions > Build debug APK > Run workflow) or on push to main.
+name: Build debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter 3.50.1
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+
+      # The GitHub snapshot push used to upload this repo cannot carry binary
+      # files, so if any are missing they are restored here from their
+      # original public sources before the build. If the repo was pushed
+      # with git (binaries included), this step is a no-op.
+      - name: Restore binary assets if missing
+        run: |
+          set -e
+          if [ ! -s assets/fonts/NotoNastaliqUrdu.ttf ]; then
+            echo "Font missing - downloading Noto Nastaliq Urdu (OFL) from google/fonts"
+            mkdir -p assets/fonts
+            curl -L -o assets/fonts/NotoNastaliqUrdu.ttf "https://github.com/google/fonts/raw/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf"
+          fi
+          if [ ! -s android/gradle/wrapper/gradle-wrapper.jar ]; then
+            echo "Gradle wrapper jar missing - regenerating it"
+            curl -L -o /tmp/gradle-9.5.0-bin.zip https://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+            unzip -q /tmp/gradle-9.5.0-bin.zip -d /tmp
+            (cd android && /tmp/gradle-9.5.0/bin/gradle wrapper --gradle-version 9.5.0)
+          fi
+          if [ ! -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png ]; then
+            echo "Launcher icons missing - regenerating them from the Flutter template"
+            flutter create --org com.sabaqplan --project-name teacher_planner --template app /tmp/sabaqplan-tpl
+            cp -r /tmp/sabaqplan-tpl/android/app/src/main/res/* android/app/src/main/res/
+            cp -r /tmp/sabaqplan-tpl/ios/Runner/Assets.xcassets/* ios/Runner/Assets.xcassets/
+          fi
+          ls -la assets/fonts/ android/gradle/wrapper/ | head -20
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SabaqPlan-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
