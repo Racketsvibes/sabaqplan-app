@@ -18,6 +18,7 @@ class LessonFormScreen extends StatefulWidget {
 class _LessonFormScreenState extends State<LessonFormScreen> {
   late final TextEditingController _school = TextEditingController(text: widget.defaultSchool);
   final _chapter = TextEditingController();
+  final _prompt = TextEditingController(); // optional: teacher ki extra hidayat AI ke liye
   final ImagePicker _picker = ImagePicker();
   int _grade = 1;
   String _subject = kSubjects[3];
@@ -35,6 +36,7 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
   void dispose() {
     _school.dispose();
     _chapter.dispose();
+    _prompt.dispose();
     super.dispose();
   }
 
@@ -77,9 +79,10 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
       final jobId = _photoMode
           ? await Api.instance.generatePlanFromPhoto(
               school: _school.text.trim(), grade: _grade, subject: _subject, chapter: _chapter.text.trim(), language: _lang,
-              includeExamples: _includeExamples, imagePaths: _images.map((x) => x.path).toList())
+              includeExamples: _includeExamples, imagePaths: _images.map((x) => x.path).toList(), prompt: _prompt.text)
           : await Api.instance.generatePlan(
-              school: _school.text.trim(), grade: _grade, subject: _subject, chapter: _chapter.text.trim(), language: _lang);
+              school: _school.text.trim(), grade: _grade, subject: _subject, chapter: _chapter.text.trim(), language: _lang,
+              prompt: _prompt.text);
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => GeneratingScreen(jobId: jobId)));
     } on ApiException catch (e) {
@@ -190,6 +193,16 @@ class _LessonFormScreenState extends State<LessonFormScreen> {
           TextField(
             controller: _chapter,
             decoration: const InputDecoration(labelText: 'Chapter # / Chapter ka naam / Topic', border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _prompt,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Prompt (optional) / اضافی ہدایات (اختیاری)',
+              hintText: 'e.g. make activities group-based, use simple words',
+              border: OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 14),
           const Text('Source'),
