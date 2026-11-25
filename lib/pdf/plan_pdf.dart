@@ -20,7 +20,7 @@ class PlanPdf {
   }
 
   // Margins CSS ke @page se aate hain, isliye yahan zero
-  static Future<Uint8List> _render(String html) => Printing.convertHtml(format: PdfPageFormat.a4.copyWith(marginAll: 0), html: html);
+  static Future<Uint8List> _render(String html) => Printing.convertHtml(format: PdfPageFormat.a4.copyWith(marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0), html: html);
 
   static Future<Uint8List> build(Map<String, dynamic> content, String language) async =>
       _render(buildPlanHtml(content, language, await _css(language)));
