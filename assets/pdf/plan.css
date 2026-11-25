@@ -1,0 +1,35 @@
+@font-face { font-family: 'NastaliqApp'; src: url('{{FONT_URL}}') format('truetype'); font-weight: 100 900; }
+@page { size: A4; margin: 16mm 14mm; }
+html { font-size: 12pt; }
+body { margin: 0; color: #111; font-family: Roboto, 'Noto Sans', Arial, sans-serif; line-height: 1.5; }
+body.ur { font-family: 'NastaliqApp', serif; line-height: 2.4; direction: rtl; text-align: right; }
+body.en { direction: ltr; text-align: left; }
+h1 { font-size: 20pt; margin: 0 0 4mm; text-align: center; }
+table { width: 100%; border-collapse: collapse; }
+.head { margin-bottom: 5mm; }
+.head td { border: 1px solid #444; padding: 1.5mm 3mm; vertical-align: top; }
+.head td.k { font-weight: bold; background: #eef3f1; width: 18%; }
+h2 { font-size: 13pt; margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1.5px solid #0F766E; color: #0F766E; page-break-after: avoid; }
+ul { margin: 0; padding-inline-start: 6mm; }
+li { margin-bottom: 1mm; }
+.act th, .act td { border: 1px solid #444; padding: 1.5mm 3mm; vertical-align: top; text-align: start; }
+.act th { background: #eef3f1; }
+.act thead { display: table-header-group; }
+.act td:nth-child(2) { min-width: 30mm; }
+.act td.n, .act td.t { white-space: nowrap; width: 1%; }
+tr { page-break-inside: avoid; }
+.footer { margin-top: 8mm; font-size: 9pt; color: #555; text-align: center; }
+/* ---- Test paper ---- */
+.student { border-collapse: separate; border-spacing: 8mm 0; margin: 0 -8mm 3mm; width: calc(100% + 16mm); }
+.student td { border-bottom: 1px solid #444; width: 50%; padding: 5mm 0 1mm; }
+.sec { font-weight: bold; margin: 6mm 0 1mm; font-size: 13pt; page-break-after: avoid; }
+.inst { font-size: 10pt; color: #444; margin-bottom: 2mm; page-break-after: avoid; }
+.q { margin: 0 0 3mm; page-break-inside: avoid; }
+.qrow { display: flex; gap: 3mm; }
+.qn { font-weight: bold; min-width: 7mm; }
+.qt { flex: 1; }
+.qm { white-space: nowrap; font-size: 10pt; }
+.opts { table-layout: fixed; width: calc(100% - 10mm); margin-inline-start: 10mm; }
+.opts td { width: 50%; padding: 0 2mm 1mm 0; vertical-align: top; }
+.ln { border-bottom: 1px solid #999; height: 9mm; margin-inline-start: 10mm; }
+.key td.a { background: #f6faf8; }
